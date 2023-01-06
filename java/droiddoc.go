@@ -780,6 +780,7 @@ func javadocCmd(ctx android.ModuleContext, rule *android.RuleBuilder, srcs andro
 		Tool(javadocCmdPath).
 		Implicits(javadocCmdDeps).
 		Flag(config.JavacVmFlags).
+		Flag("-J-Xmx8G").
 		FlagWithRspFileInputList("@", android.PathForModuleOut(ctx, "javadoc.rsp"), srcs).
 		FlagWithInput("@", srcJarList)
 
