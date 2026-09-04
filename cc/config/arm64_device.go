@@ -90,6 +90,15 @@ var (
 			// core (cortex-a55) and is sensitive to ordering.
 			"-mcpu=cortex-a55",
 		},
+		"cortex-a520": []string{
+			"-mcpu=cortex-a520",
+		},
+		"cortex-a720": []string{
+			"-mcpu=cortex-a720",
+		},
+		"cortex-x4": []string{
+			"-mcpu=cortex-x4",
+		},
 		"kryo": []string{
 			"-mcpu=kryo",
 		},
@@ -145,6 +154,9 @@ func init() {
 	pctx.StaticVariable("Arm64ExynosM2Cflags", strings.Join(arm64CpuVariantCflags["exynos-m2"], " "))
 	pctx.StaticVariable("Arm64C1ProCflags", strings.Join(arm64CpuVariantCflags["c1-pro"], " "))
 	pctx.StaticVariable("Arm64ExynosM4Cflags", strings.Join(arm64CpuVariantCflags["exynos-m4"], " "))
+	pctx.StaticVariable("Arm64CortexA520Cflags", strings.Join(arm64CpuVariantCflags["cortex-a520"], " "))
+	pctx.StaticVariable("Arm64CortexA720Cflags", strings.Join(arm64CpuVariantCflags["cortex-a720"], " "))
+	pctx.StaticVariable("Arm64CortexX4Cflags", strings.Join(arm64CpuVariantCflags["cortex-x4"], " "))
 
 	pctx.StaticVariable("Arm64FixCortexA53Ldflags", "-Wl,--fix-cortex-a53-843419")
 }
@@ -164,6 +176,9 @@ var (
 		"exynos-m2":  "${config.Arm64ExynosM2Cflags}",
 		"c1-pro":     "${config.Arm64C1ProCflags}",
 		"exynos-m4":   "${config.Arm64ExynosM4Cflags}",
+		"cortex-a520": "${config.Arm64CortexA520Cflags}",
+		"cortex-a720": "${config.Arm64CortexA720Cflags}",
+		"cortex-x4":  "${config.Arm64CortexX4Cflags}",
 	}
 
 	arm64CpuVariantLdflags = map[string]string{
