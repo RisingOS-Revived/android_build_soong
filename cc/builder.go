@@ -47,13 +47,18 @@ var (
 	symbolsMapTool = pctx.HostTool("symbols_map")
 
 	// Rule to invoke gcc with given command, flags, and dependencies. Outputs a .d depfile.
-	cc = pctx.AndroidStaticRule("cc", blueprint.RuleParams{
-		Depfile:         "${out}.d",
-		Deps:            blueprint.DepsGCC,
-		Command:         "$relPwd ${config.CcWrapper}$ccCmd -c $cFlags -MD -MF ${out}.d -o $out $in$postCmd",
-		CommandDeps:     []string{"$ccCmd"},
-		SandboxDisabled: true,
-		Remote:          blueprint.RemoteEnabled,
+	cc = pctx.RuleFunc("cc", func(ctx android.PackageRuleContext) blueprint.RuleParams {
+		params := blueprint.RuleParams{
+			Depfile:         "${out}.d",
+			Deps:            blueprint.DepsGCC,
+			Command:         "$relPwd ${config.CcWrapper}$ccCmd -c $cFlags -MD -MF ${out}.d -o $out $in$postCmd",
+			CommandDeps:     []string{"$ccCmd"},
+			SandboxDisabled: true,
+		}
+		if !ctx.Config().IsEnvTrue("USE_CCACHE") {
+			params.Remote = blueprint.RemoteEnabled
+		}
+		return params
 	}, "ccCmd", "cFlags", "postCmd")
 
 	// Rule to invoke gcc with given command and flags, but no dependencies.
