@@ -2754,6 +2754,12 @@ func (c *Module) GenerateAndroidBuildActions(actx android.ModuleContext) {
 
 	flags.Local.CommonFlags = flags.Local.CommonFlags.AppendNoDeps(deps.Flags...)
 
+	if ctx.Config().IsEnvTrue("USE_CCACHE") &&
+		!ctx.DeviceConfig().NativeCoverageEnabled() &&
+		(c.coverage == nil || !c.coverage.Properties.CoverageEnabled) {
+		stripUnusedProfileListFlags(&flags)
+	}
+
 	flags.Local.CommonFlags = flags.Local.CommonFlags.AppendNoDeps(android.JoinWithPrefix(deps.IncludeDirs.Strings(), "-I"))
 	flags.Local.CommonFlags = flags.Local.CommonFlags.AppendNoDeps(android.JoinWithPrefix(deps.SystemIncludeDirs.Strings(), "-isystem "))
 
@@ -5198,6 +5204,55 @@ func (c *Module) stubsSymbolFilePath() android.Path {
 		return library.stubsSymbolFilePath
 	}
 	return android.OptionalPath{}.Path()
+}
+
+// stripUnusedProfileListFlags removes -fprofile-list= flags when no coverage or
+// profile instrumentation is active. ccache rejects -fprofile-list= as an
+// unknown profiling option even when clang would ignore it.
+func stripUnusedProfileListFlags(flags *Flags) {
+	localLists := []*[]string{
+		&flags.Local.CommonFlags.Flags,
+		&flags.Local.CFlags.Flags,
+		&flags.Local.CppFlags.Flags,
+		&flags.Local.ConlyFlags.Flags,
+	}
+	hasProfileList := false
+	for _, list := range localLists {
+		if slices.ContainsFunc(*list, func(f string) bool { return strings.HasPrefix(f, "-fprofile-list=") }) {
+			hasProfileList = true
+			break
+		}
+	}
+	if !hasProfileList {
+		return
+	}
+	allLists := [][]string{
+		flags.Global.CommonFlags.Flags,
+		flags.Global.CFlags.Flags,
+		flags.Global.CppFlags.Flags,
+		flags.Global.ConlyFlags.Flags,
+		flags.Local.CommonFlags.Flags,
+		flags.Local.CFlags.Flags,
+		flags.Local.CppFlags.Flags,
+		flags.Local.ConlyFlags.Flags,
+		flags.NoOverrideFlags,
+	}
+	for _, list := range allLists {
+		for _, f := range list {
+			if f == "--coverage" ||
+				f == "-fcoverage-mapping" ||
+				f == "-fprofile-arcs" ||
+				f == "-fprofile-generate" || strings.HasPrefix(f, "-fprofile-generate=") ||
+				f == "-fprofile-instr-generate" || strings.HasPrefix(f, "-fprofile-instr-generate=") ||
+				f == "-fcs-profile-generate" || strings.HasPrefix(f, "-fcs-profile-generate=") {
+				return
+			}
+		}
+	}
+	profileListFilter := []string{"-fprofile-list="}
+	for _, list := range localLists {
+		*list, _ = android.FilterListByPrefix(*list, profileListFilter)
+	}
 }
 
 var Bool = proptools.Bool
