@@ -135,7 +135,7 @@ def parse_args():
   config["RisingChipset"] = ""
   config["RisingMaintainer"] = ""
 
-  if config["BuildNumber"].startswith("eng."):
+  if config["BuildNumber"] == "eng":
     config["BuildNumber"] = config["DateUtc"]
 
   override_config(config)
