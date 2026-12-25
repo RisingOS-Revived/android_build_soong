@@ -296,6 +296,15 @@ func (imageTransitionMutator) IncomingTransition(ctx IncomingTransitionContext, 
 		}
 		return variations[0]
 	}
+	// Without a separate vendor partition, vendor modules are packaged into the system
+	// image, which asks for the core variation. A vendor module that is also
+	// recovery_available has several variations and misses the fallback above.
+	if incomingVariation == CoreVariation && ctx.DeviceConfig().VendorPath() != "vendor" &&
+		!InList(CoreVariation, variations) && InList(VendorVariation, variations) {
+		if _, ok := ctx.DepTag().(PackagingItem); ok {
+			return VendorVariation
+		}
+	}
 	return incomingVariation
 }
 
