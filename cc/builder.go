@@ -55,7 +55,7 @@ var (
 			CommandDeps:     []string{"$ccCmd"},
 			SandboxDisabled: true,
 		}
-		if !ctx.Config().IsEnvTrue("USE_CCACHE") {
+		if ctx.Config().Getenv("CC_WRAPPER") == "" || ctx.Config().UseREWrapper() {
 			params.Remote = blueprint.RemoteEnabled
 		}
 		return params
