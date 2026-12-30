@@ -397,3 +397,29 @@ func TestDefaultsForBinaries(t *testing.T) {
 	mod = ctx.ModuleForTests(t, "the-binary", "android_arm64_armv8-a").Module().(*ShBinary)
 	android.AssertStringEquals(t, "Filename", expectedFilename, *mod.properties.Filename)
 }
+
+func TestShBinaryImageVariants(t *testing.T) {
+	result := prepareForShTest.RunTestWithBp(t, `
+		sh_binary {
+			name: "system.sh",
+			src: "test.sh",
+		}
+		sh_binary {
+			name: "vendor.sh",
+			src: "test.sh",
+			vendor: true,
+		}
+		sh_binary {
+			name: "odm.sh",
+			src: "test.sh",
+			device_specific: true,
+		}
+	`)
+
+	android.AssertArrayString(t, "system variants",
+		[]string{"android_arm64_armv8-a"}, result.ModuleVariantsForTests("system.sh"))
+	android.AssertArrayString(t, "vendor variants",
+		[]string{"android_vendor_arm64_armv8-a"}, result.ModuleVariantsForTests("vendor.sh"))
+	android.AssertArrayString(t, "odm variants",
+		[]string{"android_vendor_arm64_armv8-a"}, result.ModuleVariantsForTests("odm.sh"))
+}

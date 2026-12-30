@@ -249,7 +249,7 @@ func (s *ShBinary) ImageMutatorBegin(ctx android.ImageInterfaceContext) {}
 func (s *ShBinary) ImageMutatorSupported() bool { return true }
 
 func (s *ShBinary) VendorVariantNeeded(ctx android.ImageInterfaceContext) bool {
-	return s.InstallInVendor()
+	return s.InstallInVendor() || ctx.DeviceSpecific()
 }
 
 func (s *ShBinary) ProductVariantNeeded(ctx android.ImageInterfaceContext) bool {
@@ -257,7 +257,7 @@ func (s *ShBinary) ProductVariantNeeded(ctx android.ImageInterfaceContext) bool 
 }
 
 func (s *ShBinary) CoreVariantNeeded(ctx android.ImageInterfaceContext) bool {
-	return !s.InstallInRecovery() && !s.InstallInRamdisk() && !s.InstallInVendorRamdisk() && !s.ModuleBase.InstallInOtaRecoveryRamdisk() && !s.ModuleBase.InstallInVendor()
+	return !s.InstallInRecovery() && !s.InstallInRamdisk() && !s.InstallInVendorRamdisk() && !s.ModuleBase.InstallInOtaRecoveryRamdisk() && !s.ModuleBase.InstallInVendor() && !ctx.DeviceSpecific()
 }
 
 func (s *ShBinary) RamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
